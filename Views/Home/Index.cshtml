@@ -1,0 +1,75 @@
+@model WeatherViewModel
+@{
+    ViewData["Title"] = "Weather";
+    var w = Model.Weather;
+}
+
+<div class="card shadow-sm">
+  <div class="card-body p-4">
+    <h1 class="h3 mb-3">Weather</h1>
+
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-sm-6">
+        <label class="form-label">City</label>
+        <input class="form-control" name="city" value="@Model.City" placeholder="e.g., Boston" />
+      </div>
+
+      <div class="col-sm-3">
+        <label class="form-label">Units</label>
+        <select class="form-select" name="unit">
+          <option value="C" selected="@(!Model.UseFahrenheit)">°C</option>
+          <option value="F" selected="@(Model.UseFahrenheit)">°F</option>
+        </select>
+      </div>
+
+      <div class="col-sm-3 d-grid">
+        <button class="btn btn-primary" type="submit">Get weather</button>
+      </div>
+    </form>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Error))
+    {
+      <div class="alert alert-danger mt-3 mb-0">@Model.Error</div>
+    }
+    else if (w is not null)
+    {
+      <hr class="my-4" />
+      <div class="d-flex flex-wrap gap-3 align-items-center">
+        <div>
+          <div class="text-muted">Location</div>
+          <div class="fs-5 fw-semibold">@w.LocationLabel</div>
+          <div class="text-muted small">Lat @w.Latitude, Lon @w.Longitude</div>
+        </div>
+
+        <div class="ms-auto">
+          <div class="text-muted">As of</div>
+          <div class="fw-semibold">@w.CurrentTimeIso</div>
+        </div>
+      </div>
+
+      <div class="row mt-4 g-3">
+        <div class="col-md-4">
+          <div class="p-3 rounded bg-white border">
+            <div class="text-muted">Current temp</div>
+            <div class="display-6">@Model.Temp(w.CurrentTempC).ToString("0.0")@Model.UnitLabel</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-3 rounded bg-white border">
+            <div class="text-muted">Wind</div>
+            <div class="display-6">@w.CurrentWindKph.ToString("0.0") <span class="fs-5">km/h</span></div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-3 rounded bg-white border">
+            <div class="text-muted">Today</div>
+            <div class="fs-4 fw-semibold">
+              High: @(w.TodayHighC is null ? "—" : Model.Temp(w.TodayHighC.Value).ToString("0.0"))@Model.UnitLabel<br />
+              Low: @(w.TodayLowC is null ? "—" : Model.Temp(w.TodayLowC.Value).ToString("0.0"))@Model.UnitLabel
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>
